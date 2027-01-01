@@ -2,7 +2,8 @@ import { lazy, Suspense, useContext, useEffect, useRef, useState } from 'react'
 import { Avatar, Burst, Confetti, CountUp, Remove, Slide, Title, Typing, WhenNear } from './bits.jsx'
 import { num, Points } from './now.js'
 
-const FallingText = lazy(() => import('./reactbits/FallingText.jsx'))
+// If this file can't load (bad Wi-Fi, or the site was updated meanwhile), the jar just shows the words instead of breaking the page.
+const FallingText = lazy(() => import('./reactbits/FallingText.jsx').catch(() => ({ default: ({ text }) => <p className="words">{text}</p> })))
 const shuffle = (list) => list.map((x) => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map((x) => x[1])
 
 // `items` are [text, who wrote it]. Four names to choose from, and every answer counts for the score.

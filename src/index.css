@@ -369,6 +369,7 @@ details ol { margin-top: 10px; padding-left: 1.3em; list-style: decimal; display
 .jar .button { width: fit-content; }
 .glass { --size: min(42vw, 74svh); position: relative; flex: none; width: var(--size); height: var(--size); border: 10px solid var(--ink); border-top: 0; border-radius: 0 0 64px 64px; background: #e4f3ff; font: 800 clamp(0.95rem, calc(var(--size) * 0.05), 2.2rem)/1 var(--loud); }
 .glass::before { content: ''; position: absolute; inset: -18px -26px auto; height: 18px; border-radius: 9px; background: var(--ink); }
+.glass .words { padding: 1em; font-size: inherit; line-height: 1.6; }
 .glass .falling-text { align-items: flex-start; border-radius: 0 0 54px 54px; }
 .glass .falling-text__piece--tile { padding: 0.2em 0.5em 0.28em; border-radius: 0.5em 0.5em 0.5em 0; background: var(--c); box-shadow: none; color: var(--ink); }
 
