@@ -162,4 +162,26 @@ test('awards for two people, silences and group changes', () => {
   assert.ok(!/rude|Secretname/.test(JSON.stringify(s)))
 })
 
+test('photo awards use the shape, time, replies and reactions', () => {
+  const photo = (id, time, name, extra) => msg(id, `2026-03-${time}`, { from: name, from_id: name, text: '', photo: '(File not included.)', width: 1000, height: 1000, ...extra })
+  const messages = [
+    photo(1, '01T12:00:00', 'Ann', { height: 2000 }),
+    photo(2, '01T12:01:00', 'Ann', { height: 500, text: 'the sea' }),
+    photo(3, '02T02:00:00', 'Ben', { reply_to_message_id: 1, reactions: [{ count: 1, emoji: '❤', recent: [{ from: 'Ann' }] }] }),
+    msg(4, '2026-03-02T12:00:00', { from: 'Cat', reply_to_message_id: 3 }),
+    msg(5, '2026-03-02T12:01:00', { from: 'Ann', reply_to_message_id: 3 }),
+  ]
+  const { awards, facts } = stats(readExport({ ...chat, messages }))
+  const row = (title) => awards[title]
+  assert.deepEqual(row('Screenshots everything'), ['Ann', 1])
+  assert.deepEqual(row('Turns the phone sideways'), ['Ann', 1])
+  assert.deepEqual(row('Has to explain the photo'), ['Ann', 1])
+  assert.deepEqual(row('Dumps the whole gallery'), ['Ann', 2])
+  assert.deepEqual(row('Night photographer'), ['Ben', 1])
+  assert.deepEqual(row('Answers with a picture'), ['Ben', 1])
+  assert.deepEqual(row('Photos people love'), ['Ben', 1])
+  assert.deepEqual(row('Post a photo, start a debate'), ['Ben', 2])
+  assert.deepEqual(facts.photos, [3, '2026-03-01', 2])
+})
+
 test('rejects other JSON', () => assert.throws(() => readExport({ hello: 1 })))

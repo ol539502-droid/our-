@@ -1,6 +1,5 @@
+import { COLORS } from './colors.js'
 import { still } from './now.js'
-
-const COLORS = ['#ff5b1f', '#ffdf3a', '#ff9ccf', '#a8d8ff', '#ffffff', '#0c5a3e']
 
 // Little pieces fly out from wherever you tap. Keyboard clicks have no position, so they're skipped.
 export function sparks(e) {
@@ -9,10 +8,10 @@ export function sparks(e) {
   box.className = 'sparks'
   box.style.left = `${e.clientX}px`
   box.style.top = `${e.clientY}px`
-  for (let i = 0; i < 10; i++) {
+  for (let i = 0; i < COLORS.length; i++) {
     const piece = document.createElement('i')
-    const turn = `rotate(${i * 36 + Math.random() * 20}deg)`
-    piece.style.background = COLORS[i % COLORS.length]
+    const turn = `rotate(${i * (360 / COLORS.length) + Math.random() * 20}deg)`
+    piece.style.background = COLORS[i]
     box.append(piece)
     piece.animate(
       [{ transform: `${turn} translateX(8px)` }, { transform: `${turn} translateX(${34 + Math.random() * 40}px) scale(0)` }],

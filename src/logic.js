@@ -75,6 +75,7 @@ export function readExport(data, base = '', files = new Map()) {
             label: labelOf(m),
             isVideo: m.media_type === 'video_message',
             seconds: m.duration_seconds ?? 0,
+            shape: m.photo && m.height / m.width, // above 1 is tall, below 1 is wide
             edited: Boolean(m.edited),
             reply: m.reply_to_message_id && `${key}/${m.reply_to_message_id}`,
             reactedBy: (m.reactions ?? []).flatMap((r) => r.recent ?? []).map((r) => r.from).filter(Boolean),
@@ -110,6 +111,7 @@ function giveAwards(chats, people, total, skipped, fights) {
   const counts = Object.fromEntries(TESTS.map((a) => [a.title, {}]))
   const records = Object.fromEntries(RECORDS.map((a) => [a.record, {}]))
   const perDay = {}
+  const photosPerDay = {}
   const add = (to, name, n = 1) => (to[name] = (to[name] ?? 0) + n)
   const best = (to, name, n) => (to[name] = Math.max(to[name] ?? 0, n))
   const regulars = Object.keys(people).filter((name) => people[name] >= total / 150)
@@ -119,6 +121,7 @@ function giveAwards(chats, people, total, skipped, fights) {
   for (const { messages, changes } of chats) {
     for (const [action, name] of changes) add(records[action], name)
     const authors = new Map(messages.map((m) => [m.key, m.from]))
+    const photos = new Set(messages.filter((m) => m.label === 'Photo').map((m) => m.key))
     const last = {}
     let streak = []
     let two = { names: [], count: 0, block: 0 }
@@ -131,7 +134,10 @@ function giveAwards(chats, people, total, skipped, fights) {
         if (name !== m.from) add(records.fan, name + PAIR + m.from)
       }
       const author = authors.get(m.reply)
-      if (author && author !== m.from) add(records.mutual, [author, m.from].sort().join(PAIR))
+      if (author && author !== m.from) {
+        add(records.mutual, [author, m.from].sort().join(PAIR))
+        if (photos.has(m.reply)) add(records.photoReplies, author)
+      }
       if (last[m.from]) best(records.gap, m.from, Math.floor(minutesBetween(last[m.from], m) / 1440))
       last[m.from] = m
 
@@ -147,6 +153,7 @@ function giveAwards(chats, people, total, skipped, fights) {
       if (two.names.length === 2 && two.count > 9) best(records.two, [...two.names].sort().join(PAIR), two.count)
 
       if (m.label === 'Voice message') add(records.podcast, m.from, m.seconds)
+      if (m.label === 'Photo') add((photosPerDay[m.from] ??= {}), day)
       add((perDay[m.from] ??= {}), day)
       streak = [m.from, streak[0] === m.from ? streak[1] + 1 : 1]
       if (streak[1] > 2) best(records.streak, ...streak)
@@ -165,6 +172,7 @@ function giveAwards(chats, people, total, skipped, fights) {
     records.days[name] = Object.keys(days).length
     records.day[name] = Math.max(...Object.values(days))
   }
+  for (const [name, days] of Object.entries(photosPerDay)) records.photoDay[name] = Math.max(...Object.values(days))
 
   const medians = regulars.filter((name) => answers[name]?.length > 50).map((name) => [name, answers[name].sort((a, b) => a - b)[answers[name].length >> 1]])
   const [fastest] = medians.sort((a, b) => a[1] - b[1])
@@ -200,6 +208,7 @@ function giveAwards(chats, people, total, skipped, fights) {
 export function stats(chats, skipped = new Set(), picks) {
   const years = { 2025: 0, 2026: 0 }
   const days = {}
+  const photoDays = {}
   const hours = {}
   const people = {}
   const emoji = {}
@@ -219,6 +228,7 @@ export function stats(chats, skipped = new Set(), picks) {
       add(days, m.date.slice(0, 10))
       add(hours, m.date.slice(11, 13))
       add(people, m.from)
+      if (m.label === 'Photo') add(photoDays, m.date.slice(0, 10))
       if (m.isVideo) {
         videos.count++
         videos.seconds += m.seconds
@@ -269,7 +279,7 @@ export function stats(chats, skipped = new Set(), picks) {
     emoji: ranked(emoji),
     phrases: ranked(phrases).filter(([, n]) => n > 1),
     awards: giveAwards(chats, people, total, skipped, fights),
-    facts: { swears: swearList.reduce((sum, row) => sum + row[1], 0), letters, silence, minute: ranked(minutes)[0], quiet: span - Object.keys(days).length },
+    facts: { swears: swearList.reduce((sum, row) => sum + row[1], 0), letters, silence, minute: ranked(minutes)[0], quiet: span - Object.keys(days).length, photos: [Object.values(photoDays).reduce((sum, n) => sum + n, 0), ...(ranked(photoDays)[0] ?? [])] },
     // Rows are [word, count, who says it most, how often they said it].
     swears: swearList.filter(keep).slice(0, 10).map(([word, n]) => [word, n, ...top(sworeBy[word])]),
     once: swearList.filter((row) => row[1] === 1).length,

@@ -1,4 +1,5 @@
 import { createContext, Fragment, useContext, useEffect, useRef, useState } from 'react'
+import { COLORS } from './colors.js'
 import { num, still } from './now.js'
 
 const Seen = createContext(true)
@@ -124,8 +125,6 @@ export function Wall() {
     </div>
   )
 }
-
-const COLORS = ['#1c0b14', '#ffffff', '#ffdf3a', '#ff9ccf', '#0c5a3e', '#a8d8ff']
 
 // Confetti made of chat bubbles and round video messages.
 export function Confetti({ wait = 0 }) {

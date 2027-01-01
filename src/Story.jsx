@@ -7,7 +7,10 @@ import { num, Points } from './now.js'
 import Stack from './reactbits/Stack.jsx'
 
 // Put pictures in src/photos and their slide appears. Everything in that folder gets published.
-const PHOTOS = Object.values(import.meta.glob('./photos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true, query: '?url', import: 'default' }))
+// The file name is the caption: "Funniest photo.jpg". Names a camera or Telegram made up (they have numbers) aren't shown.
+const PHOTOS = Object.entries(import.meta.glob('./photos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true, query: '?url', import: 'default' }))
+  .map(([path, src]) => [path.split('/').at(-1).replace(/\.\w+$/, ''), src])
+  .map(([name, src]) => [/\d{3}/.test(name) ? '' : name, src])
 
 const longDate = (date) => new Date(date).toLocaleDateString(undefined, { dateStyle: 'long' })
 
@@ -76,7 +79,6 @@ export default function Story({ s, chats, onSkip }) {
       {s.phrases.length > 0 && <Phrases phrases={s.phrases} onSkip={onSkip} />}
       {s.jokes.length > 0 && <Jokes jokes={s.jokes} onSkip={onSkip} />}
       {awards('friends')}
-      {PHOTOS.length > 0 && <Photos />}
       {s.videos.count > 0 && <Videos videos={s.videos} chats={chats} />}
       {awards('talk')}
       <BusiestDay day={s.day} />
@@ -89,6 +91,8 @@ export default function Story({ s, chats, onSkip }) {
       {s.emoji.length > 0 && <Emoji emoji={s.emoji} />}
       {awards('hobbies')}
       {awards('style')}
+      {awards('album')}
+      {PHOTOS.length > 0 && <Photos />}
       {s.moments.length > 0 && <Moments moments={s.moments} onSkip={onSkip} />}
       {won.length > 0 && <Trophies won={won} rows={s.awards} />}
       {s.people.length > 2 && <Score score={score} />}
@@ -228,7 +232,12 @@ function Photos() {
       </div>
       <div className="deck">
         <WhenNear>
-          <Stack nextRef={next} onChange={setAt} layout="pile" spread={0.6} frame={12} radius={22} shadow={false} tilt={18} cards={PHOTOS.map((src) => <img key={src} src={src} alt="" draggable={false} />)} />
+          <Stack nextRef={next} onChange={setAt} layout="pile" spread={0.6} frame={12} radius={22} shadow={false} tilt={18} cards={PHOTOS.map(([name, src]) => (
+            <figure key={src}>
+              <img src={src} alt="" draggable={false} />
+              {name && <figcaption>{name}</figcaption>}
+            </figure>
+          ))} />
         </WhenNear>
       </div>
     </Slide>
@@ -321,10 +330,12 @@ function Moments({ moments, onSkip }) {
   )
 }
 
-function Facts({ facts: { silence, minute, letters, quiet } }) {
+function Facts({ facts: { silence, minute, letters, quiet, photos } }) {
   const [hours, since] = silence
+  const [sent, photoDay, most] = photos
   const rows = [
     ['Busiest minute', `${num(minute[1])} messages`, new Date(minute[0]).toLocaleString(undefined, { dateStyle: 'long', timeStyle: 'short' })],
+    sent > 0 && ['Photos sent', num(sent), `${num(most)} of them on ${longDate(`${photoDay}T00:00`)}`],
     hours >= 2 && ['Longest silence', `${num(Math.floor(hours))} hours`, `starting ${longDate(since)}`],
     quiet > 0 && ['Days of peace', num(quiet), 'without a single message'],
     letters > 1800 && ['Typed altogether', `${num(Math.round(letters / 1800))} pages`, `if all ${num(letters)} characters were a book`],

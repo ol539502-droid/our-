@@ -1,13 +1,13 @@
 import { useRef, useState } from 'react'
 import { PAIR, winners } from './awards.js'
 import { Burst, Echo, Remove, Slide, Spoiler, Title, WhenNear } from './bits.jsx'
+import { COLORS, DARK } from './colors.js'
 import { num } from './now.js'
 import Stack from './reactbits/Stack.jsx'
 
-const COLORS = ['#ffdf3a', '#ff9ccf', '#a8d8ff', '#ffffff', '#ff5b1f', '#0c5a3e']
 const BACK = {
-  swears: '#ff5b1f', fights: '#ff9ccf', records: '#ffdf3a', run: '#ff5b1f', friends: '#ff9ccf', talk: '#ffdf3a',
-  words: '#0c5a3e', plans: '#ff9ccf', sends: '#a8d8ff', habits: '#ff5b1f', hobbies: '#0c5a3e', style: '#ffdf3a',
+  swears: '#ff5b1f', fights: '#cdb2ff', records: '#ffdf3a', run: '#5b1550', friends: '#ff9ccf', talk: '#7fe3c0',
+  words: '#a8d8ff', plans: '#0c5a3e', sends: '#ff9ccf', habits: '#2446e8', hobbies: '#d3122f', style: '#cdb2ff', album: '#a8d8ff',
 }
 
 // A pile of cards: tap to see who won, tap again or swipe for the next one.
@@ -20,6 +20,8 @@ export function Awards({ group, won, first, total, rows, onSkip }) {
   const top = Math.min(at, won.length - 1)
   const back = BACK[group.look]
   const colors = COLORS.filter((c) => c !== back)
+  const colorOf = (i) => colors[(first + i) % colors.length]
+  const dark = (color) => (DARK.includes(color) ? ' dark' : '')
 
   const inside = ({ emoji, title, what, pair }, shown) => {
     const [winner, count, of] = rows[title]
@@ -35,7 +37,7 @@ export function Awards({ group, won, first, total, rows, onSkip }) {
   }
 
   return (
-    <Slide className={`awards${all ? ' all-open' : ''}${back === '#0c5a3e' ? ' dark' : ''}`} style={{ background: back }}>
+    <Slide className={`awards${all ? ' all-open' : ''}${dark(back)}`} style={{ background: back }}>
       <Echo>{group.title}</Echo>
       <div className="about">
         <Title>{group.title}</Title>
@@ -49,7 +51,7 @@ export function Awards({ group, won, first, total, rows, onSkip }) {
         <ul>
           {won.map((a, i) => (
             <li key={a.title} style={{ '--i': i }}>
-              <div className="tile">{inside(a, true)}</div>
+              <div className={`tile${dark(colorOf(i))}`} style={{ '--card': colorOf(i) }}>{inside(a, true)}</div>
               {onSkip && <Remove what={a.title} onClick={() => onSkip(a.title)} />}
             </li>
           ))}
@@ -67,11 +69,11 @@ export function Awards({ group, won, first, total, rows, onSkip }) {
             tilt={18}
             cards={won.map((a, i) => {
               const shown = open.has(a.title)
-              const color = colors[i % colors.length]
+              const color = colorOf(i)
               return (
                 <button
                   key={a.title}
-                  className={`card${shown ? ' open' : ''}${color === '#0c5a3e' ? ' dark' : ''}`}
+                  className={`card${shown ? ' open' : ''}${dark(color)}`}
                   style={{ '--card': color }}
                   tabIndex={i === top ? 0 : -1}
                   aria-expanded={shown}

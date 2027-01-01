@@ -3,6 +3,7 @@ export const has = (words) => {
   const re = new RegExp(`(?:^|[^\\p{L}\\p{N}])(?:${words})(?![\\p{L}\\p{N}])`, 'iu')
   return (m) => re.test(m.text)
 }
+const photo = (test) => (m, before, after) => m.label === 'Photo' && test(m, before, after)
 const only = (words) => {
   const re = new RegExp(`^(?:${words})[.! ]*$`, 'iu')
   return (m) => re.test(m.text.trim())
@@ -173,6 +174,20 @@ export const GROUPS = [
       { emoji: '🥺', title: 'Pretty please', what: 'times “пожалуйста”', test: has('пожалуйста|плиз|пж|пжлст|плз') },
       { emoji: '🐟', title: 'Goldfish memory', what: 'times “забыл”', test: has('забыл\\p{L}*') },
       { emoji: '🎱', title: 'Definitely maybe', what: 'messages with “может” or “наверное”', test: has('может|может быть|наверное|наверн|возможно') },
+    ],
+  },
+  {
+    title: 'Photo album',
+    look: 'album',
+    awards: [
+      { emoji: '📱', title: 'Screenshots everything', what: 'screen-shaped photos', test: photo((m) => m.shape > 1.7) },
+      { emoji: '🗂️', title: 'Dumps the whole gallery', what: 'photos in one day', record: 'photoDay' },
+      { emoji: '🖼️', title: 'Answers with a picture', what: 'photos sent as a reply', test: photo((m) => m.reply) },
+      { emoji: '😍', title: 'Photos people love', what: 'photos that got a reaction', test: photo((m) => m.reactedBy.length > 0) },
+      { emoji: '💬', title: 'Post a photo, start a debate', what: 'replies to their photos', record: 'photoReplies' },
+      { emoji: '🌃', title: 'Night photographer', what: 'photos between midnight and 5', test: photo((m) => m.date.slice(11, 13) < '05') },
+      { emoji: '🌄', title: 'Turns the phone sideways', what: 'wide photos', test: photo((m) => m.shape < 1) },
+      { emoji: '📝', title: 'Has to explain the photo', what: 'photos with a caption', test: photo((m) => m.text) },
     ],
   },
 ]
