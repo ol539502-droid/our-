@@ -329,7 +329,7 @@ details ol { margin-top: 10px; padding-left: 1.3em; list-style: decimal; display
 .tile { height: 100%; padding: clamp(11px, 1.2vw, 22px); display: grid; grid-template: auto 1fr auto / auto minmax(0, 1fr); align-items: center; gap: 4px 10px; border-radius: 22px 22px 22px 0; background: var(--card); color: var(--ink); }
 .tile.dark { color: #fff; }
 .tile .sticker { font-size: clamp(1.6rem, 2.6vw, 2.8rem); }
-.tile .title { font-weight: 700; font-size: clamp(1rem, 1.4vw, 1.4rem); line-height: 1.15; }
+.tile .title { overflow-wrap: anywhere; font-weight: 700; font-size: clamp(1rem, 1.4vw, 1.4rem); line-height: 1.15; }
 .tile b, .tile small { grid-column: 1 / -1; }
 .tile b { font-size: clamp(1.5rem, min(3vw, calc(30vw / var(--chars))), 3.4rem); }
 .tile.dark b { color: var(--lemon); }

@@ -185,7 +185,7 @@ export const GROUPS = [
       { emoji: '🖼️', title: 'Answers with a picture', what: 'photos sent as a reply', test: photo((m) => m.reply) },
       { emoji: '😍', title: 'Photos people love', what: 'photos that got a reaction', test: photo((m) => m.reactedBy.length > 0) },
       { emoji: '💬', title: 'Post a photo, start a debate', what: 'replies to their photos', record: 'photoReplies' },
-      { emoji: '🌃', title: 'Night photographer', what: 'photos between midnight and 5', test: photo((m) => m.date.slice(11, 13) < '05') },
+      { emoji: '🌃', title: 'Takes photos at 3 AM', what: 'photos between midnight and 5', test: photo((m) => m.date.slice(11, 13) < '05') },
       { emoji: '🌄', title: 'Turns the phone sideways', what: 'wide photos', test: photo((m) => m.shape < 1) },
       { emoji: '📝', title: 'Has to explain the photo', what: 'photos with a caption', test: photo((m) => m.text) },
     ],

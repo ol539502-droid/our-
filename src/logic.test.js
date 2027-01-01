@@ -177,7 +177,7 @@ test('photo awards use the shape, time, replies and reactions', () => {
   assert.deepEqual(row('Turns the phone sideways'), ['Ann', 1])
   assert.deepEqual(row('Has to explain the photo'), ['Ann', 1])
   assert.deepEqual(row('Dumps the whole gallery'), ['Ann', 2])
-  assert.deepEqual(row('Night photographer'), ['Ben', 1])
+  assert.deepEqual(row('Takes photos at 3 AM'), ['Ben', 1])
   assert.deepEqual(row('Answers with a picture'), ['Ben', 1])
   assert.deepEqual(row('Photos people love'), ['Ben', 1])
   assert.deepEqual(row('Post a photo, start a debate'), ['Ben', 2])
