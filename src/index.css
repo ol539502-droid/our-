@@ -395,7 +395,6 @@ details ol { margin-top: 10px; padding-left: 1.3em; list-style: decimal; display
 .slide.score > .bubble { background: var(--ink); color: var(--lemon); font-size: min(30vw, 42svh, 17rem); }
 .slide.score > p:last-child { font-size: clamp(1.4rem, 3vw, 2.6rem); font-weight: 600; }
 .trophies { background: var(--tangerine); }
-.photos { background: var(--lemon); }
 .photos figure { width: 100%; height: 100%; display: flex; flex-direction: column; }
 .photos img { width: 100%; flex: 1; min-height: 0; object-fit: cover; border-radius: 12px; }
 .photos figcaption { padding: 0.35em 0.2em 0.1em; font: 800 calc(var(--w) * 0.095)/1 var(--loud); text-align: center; text-wrap: balance; }
@@ -662,7 +661,7 @@ article video { display: block; width: 260px; max-width: 100%; border-radius: 24
   [data-top] .spoiler:not(.open)::after { animation: shimmer 1.1s steps(9) infinite; }
   .spoiler.open > span { animation: pop 0.5s var(--spring); display: inline-block; transform-origin: 0 100%; }
   .awards li { animation: pop 0.45s calc(var(--i) * 0.06s) var(--spring) both; transform-origin: 0 100%; }
-  .deck { animation: deal 0.8s 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; }
+  .deck > .stack { animation: deal 0.8s 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.15) backwards; }
   .stack-card[data-top] .sticker { animation: rock 1.4s ease-in-out infinite alternate; transform-origin: 50% 90%; }
   .card.open .sticker { animation: cheer 0.7s var(--spring); }
   .awards .about > :not(h2) { animation: rise 0.5s 0.4s both; }

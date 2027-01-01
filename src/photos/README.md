@@ -1,3 +1,3 @@
-Put the pictures for the photo slide here (jpg, png or webp). Everything in this folder gets published.
+Every folder in here is a slide with a pile of pictures (jpg, png or webp). Everything in this folder gets published.
 
-The file name is the caption: `01. Funniest photo - Jul 22.jpg` shows "Funniest photo" with "Jul 22" under it. The number at the start only sets the order. Names made up by a camera or Telegram, like `photo_2026-05-22.jpg`, get no caption.
+The names are the captions: `02. Food/01. Fries - Dec 28.jpg` makes a slide called "Food" with a picture called "Fries" and "Dec 28" under it. Numbers at the start only set the order. Names made up by a camera or Telegram, like `photo_2026-05-22.jpg`, get no caption.

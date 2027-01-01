@@ -190,4 +190,42 @@ export const GROUPS = [
       { emoji: '📝', title: 'Has to explain the photo', what: 'photos with a caption', test: photo((m) => m.text) },
     ],
   },
+  {
+    title: 'Real life',
+    look: 'life',
+    awards: [
+      { emoji: '🎒', title: 'Still doing homework', what: 'messages about school', test: has('школ\\p{L}*|урок\\p{L}*|домашк\\p{L}*|экзамен\\p{L}*|учител\\p{L}*') },
+      { emoji: '💸', title: 'It’s always about money', what: 'messages about money', test: has('деньги|денег|бабки|бабок|бакс\\p{L}*|доллар\\p{L}*|зарплат\\p{L}*') },
+      { emoji: '🧰', title: 'Works so hard', what: 'messages about work', test: has('работа|работе|работу|работы|работой|работаю|работал|смена|смену|смены|ворк') },
+      { emoji: '🛒', title: 'Bought it already', what: 'messages about buying things', test: has('купил\\p{L}*|куплю|купить|купи') },
+      { emoji: '🚇', title: 'Lives on the subway', what: 'messages about trains and buses', test: has('метро|поезд\\p{L}*|автобус\\p{L}*|трейн\\p{L}*') },
+      { emoji: '🚗', title: 'Car expert', what: 'messages about cars', test: has('машин\\p{L}*|тачк\\p{L}*|водить') },
+      { emoji: '⛅', title: 'Weather reporter', what: 'messages about the weather', test: has('холодно|жарко|дождь|снег|погод\\p{L}*') },
+    ],
+  },
+  {
+    title: 'Famous last words',
+    look: 'lines',
+    awards: [
+      { emoji: '🏁', title: 'Let’s goooo', what: 'times “го” or “погнали”', test: has('го|погнали|погнал|поехали') },
+      { emoji: '⏳', title: 'Five more minutes', what: 'times “минут”', test: has('минут\\p{L}*') },
+      { emoji: '🕰️', title: 'Later. Maybe. Never.', what: 'times “потом” or “позже”', test: has('потом|позже|попозже') },
+      { emoji: '🫠', title: 'So done with everything', what: 'messages about being tired', test: has('устал|заебался|заебал|заебали') },
+      { emoji: '🧐', title: 'But why though?', what: 'times “почему” or “зачем”', test: has('почему|зачем|нахуя') },
+      { emoji: '😳', title: 'For real?', what: 'times “реально” or “правда”', test: has('реально|серьезно|серьёзно|правда') },
+      { emoji: '🥱', title: 'Bored again', what: 'times bored', test: has('скучно|скука') },
+    ],
+  },
+  {
+    title: 'Good friend awards',
+    look: 'nice',
+    awards: [
+      { emoji: '👋', title: 'Actually says hi', what: 'hellos', test: has('привет|ку|здарова|салам|хай|дарова') },
+      { emoji: '🙏', title: 'Can say sorry', what: 'times “извини” or “сори”', test: has('извини|извините|сорри|прости|сори') },
+      { emoji: '👏', title: 'Hypes everybody up', what: 'times “красава” or “хорош”', test: has('красава|красавчик|молодец|харош|хорош|красиво') },
+      { emoji: '🤝', title: 'Agrees with you', what: 'times “согласен” or “база”', test: has('согласен|согл|база|плюс') },
+      { emoji: '📎', title: 'Send it here', what: 'times “скинь”', test: has('скинь|скиньте|кинь') },
+      { emoji: '🙈', title: 'It wasn’t me', what: 'times “не я”', test: has('не я') },
+    ],
+  },
 ]

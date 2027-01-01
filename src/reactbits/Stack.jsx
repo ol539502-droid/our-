@@ -97,6 +97,7 @@ export default function Stack({
   const dragRef = useRef(null);
   const aliveRef = useRef(true);
   const mountedRef = useRef(false);
+  const builtRef = useRef(new Set()); // changed from React Bits: cards deep in the pile aren't built until they're next
   const settingsRef = useRef(null);
   const actionsRef = useRef(null);
   const listenersRef = useRef(null);
@@ -203,6 +204,7 @@ export default function Stack({
   const placeAll = ({ stagger = 0, lift = 0, released = -1, velocity = null, kind = 'place' } = {}) => {
     const drag = dragRef.current;
     orderRef.current.forEach((index, position) => {
+      if (!builtRef.current.has(index)) return;
       const flight = flyingRef.current.get(index);
       if (flight && !flight.turned) return;
       if (drag && drag.moved && drag.card === index) return;
@@ -488,6 +490,8 @@ export default function Stack({
       onMouseLeave={() => setHovered(false)}
     >
       {items.map((card, index) => {
+        if (order.indexOf(index) <= settingsRef.current.visible) builtRef.current.add(index);
+        if (!builtRef.current.has(index)) return null;
         const values = valuesFor(index);
         const isTop = order[0] === index;
         return (

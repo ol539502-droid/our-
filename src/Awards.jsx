@@ -8,6 +8,7 @@ import Stack from './reactbits/Stack.jsx'
 const BACK = {
   swears: '#ff5b1f', fights: '#cdb2ff', records: '#ffdf3a', run: '#5b1550', friends: '#ff9ccf', talk: '#7fe3c0',
   words: '#a8d8ff', plans: '#0c5a3e', sends: '#ff9ccf', habits: '#2446e8', hobbies: '#d3122f', style: '#cdb2ff', album: '#a8d8ff',
+  life: '#0c5a3e', lines: '#ff5b1f', nice: '#ff9ccf',
 }
 
 // A pile of cards: tap to see who won, tap again or swipe for the next one.
@@ -43,7 +44,7 @@ export function Awards({ group, won, first, total, rows, onSkip }) {
         <Title>{group.title}</Title>
         <p className="count">{all ? `Awards ${first}–${first + won.length - 1} of ${total}` : `Award ${first + top} of ${total}`}</p>
         <div className="pickers">
-          {!all && <button className="button ink" onClick={() => next.current()}>Next card</button>}
+          {!all && <button className="button ink" onClick={() => next.current?.()}>Next card</button>}
           <button className="button plain" onClick={() => setAll(!all)}>{all ? 'Back to the cards' : 'Show everyone'}</button>
         </div>
       </div>

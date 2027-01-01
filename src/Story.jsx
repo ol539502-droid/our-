@@ -6,14 +6,17 @@ import { Fights, Quiz, Score, SwearJar, SwearTop } from './Games.jsx'
 import { num, Points } from './now.js'
 import Stack from './reactbits/Stack.jsx'
 
-// Put pictures in src/photos and their slide appears. Everything in that folder gets published.
-// The file name is the caption: "01. Funniest photo - Jul 22.jpg". The number is only for the order, and
-// names a camera or Telegram made up, like photo_2026-05-22.jpg, aren't shown.
-const PHOTOS = Object.entries(import.meta.glob('./photos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true, query: '?url', import: 'default' }))
-  .map(([path, src]) => {
-    const name = path.split('/').at(-1).replace(/\.\w+$/, '').replace(/^\d+\. /, '')
-    return { src, caption: /_|\d{5}|\d-\d/.test(name) ? [] : name.split(' - ') }
-  })
+// Every folder in src/photos is a slide with its own pile of pictures. Everything in there gets published.
+// The names are the captions: "01. Food/02. Funniest photo - Jul 22.jpg". Numbers at the start are only for the order,
+// and names a camera or Telegram made up, like photo_2026-05-22.jpg, aren't shown.
+const ALBUMS = {}
+const ALBUM_BACKS = ['#ff9ccf', '#ffb454', '#ffdf3a', '#ff5b1f', '#ffb454', '#ffdf3a', '#7fe3c0', '#ffdf3a', '#ff9ccf', '#7fe3c0', '#b6f03c', '#ffdf3a']
+const unnumbered = (name) => name.replace(/^\d+\. /, '')
+for (const [path, src] of Object.entries(import.meta.glob('./photos/*/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true, query: '?url', import: 'default' }))) {
+  const [folder, file] = path.split('/').slice(2)
+  const name = unnumbered(file.replace(/\.\w+$/, ''))
+  ;(ALBUMS[unnumbered(folder)] ??= []).push({ src, caption: /_|\d{5}|\d-\d/.test(name) ? [] : name.split(' - ') })
+}
 
 const longDate = (date) => new Date(date).toLocaleDateString(undefined, { dateStyle: 'long' })
 
@@ -37,6 +40,7 @@ export default function Story({ s, chats, onSkip }) {
     const here = group.awards.filter((a) => won.includes(a))
     return here.length > 0 && <Awards group={group} won={here} first={won.indexOf(here[0]) + 1} total={won.length} rows={s.awards} onSkip={onSkip} />
   }
+  const albums = Object.entries(ALBUMS).map(([title, pictures], i) => <Photos key={title} title={title} pictures={pictures} back={ALBUM_BACKS[i % ALBUM_BACKS.length]} />)
   const slides = (
     <>
       <Slide className="total">
@@ -74,6 +78,7 @@ export default function Story({ s, chats, onSkip }) {
       {awards('fights')}
       {s.people.length > 2 && <Guess rows={s.people} />}
       {s.people.length === 2 && <Ranking className="people" title="Who sent the most messages" rows={s.people} />}
+      {albums[0]}
       {awards('records')}
       {s.quotes.length > 0 && (
         <Quiz key={`quotes${s.quotes.length}`} className="said" title="Who said it?" intro="All real. Nobody was hacked." items={s.quotes} names={names} onSkip={onSkip} />
@@ -81,22 +86,34 @@ export default function Story({ s, chats, onSkip }) {
       {awards('run')}
       {s.phrases.length > 0 && <Phrases phrases={s.phrases} onSkip={onSkip} />}
       {s.jokes.length > 0 && <Jokes jokes={s.jokes} onSkip={onSkip} />}
+      {albums[1]}
       {awards('friends')}
       {s.videos.count > 0 && <Videos videos={s.videos} chats={chats} />}
+      {albums[2]}
       {awards('talk')}
       <BusiestDay day={s.day} />
       {awards('words')}
+      {albums[3]}
       <Hour hour={s.hour} />
       {awards('plans')}
+      {albums[4]}
       {awards('sends')}
       <Facts facts={s.facts} />
+      {albums[5]}
       {awards('habits')}
       {s.emoji.length > 0 && <Emoji emoji={s.emoji} />}
       {awards('hobbies')}
+      {albums[6]}
       {awards('style')}
       {awards('album')}
-      {PHOTOS.length > 0 && <Photos />}
+      {albums[7]}
+      {awards('life')}
+      {albums[8]}
       {s.moments.length > 0 && <Moments moments={s.moments} onSkip={onSkip} />}
+      {awards('lines')}
+      {albums[9]}
+      {awards('nice')}
+      {albums.slice(10)}
       {won.length > 0 && <Trophies won={won} rows={s.awards} />}
       {s.people.length > 2 && <Score score={score} />}
       {s.first && s.first !== s.latest && (
@@ -223,22 +240,22 @@ function Phrases({ phrases, onSkip }) {
   )
 }
 
-function Photos() {
+function Photos({ title, pictures, back }) {
   const next = useRef()
   const [at, setAt] = useState(0)
   return (
-    <Slide className="awards photos">
+    <Slide className="awards photos" style={{ background: back }}>
       <div className="about">
-        <Title>Caught on camera</Title>
-        <p className="count">{at + 1} of {PHOTOS.length}. Swipe them away.</p>
-        {PHOTOS.length > 1 && <div className="pickers"><button className="button ink" onClick={() => next.current()}>Next picture</button></div>}
+        <Title>{title}</Title>
+        <p className="count">{at + 1} of {pictures.length}. Swipe them away.</p>
+        {pictures.length > 1 && <div className="pickers"><button className="button ink" onClick={() => next.current?.()}>Next picture</button></div>}
       </div>
       <div className="deck">
         <WhenNear>
-          <Stack nextRef={next} onChange={setAt} layout="pile" spread={0.6} frame={12} radius={22} shadow={false} tilt={18} cards={PHOTOS.map(({ src, caption: [title, detail] }) => (
+          <Stack nextRef={next} onChange={setAt} layout="pile" spread={0.6} frame={12} radius={22} shadow={false} tilt={18} cards={pictures.map(({ src, caption: [name, detail] }) => (
             <figure key={src}>
               <img src={src} alt="" draggable={false} />
-              {title && <figcaption>{title}{detail && <small>{detail}</small>}</figcaption>}
+              {name && <figcaption>{name}{detail && <small>{detail}</small>}</figcaption>}
             </figure>
           ))} />
         </WhenNear>

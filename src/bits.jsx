@@ -1,4 +1,4 @@
-import { createContext, Fragment, useContext, useEffect, useRef, useState } from 'react'
+import { createContext, Fragment, startTransition, useContext, useEffect, useRef, useState } from 'react'
 import { COLORS } from './colors.js'
 import { num, still } from './now.js'
 
@@ -30,11 +30,20 @@ export function Slide({ className, style, children }) {
   )
 }
 
-// For heavy things in a box of a fixed size: they're only built when their slide is close.
+// For heavy things in a box of a fixed size: they're built when their slide is close and the page isn't flying past.
+// Building them in the middle of a fast scroll would make it stutter.
 export function WhenNear({ children }) {
   const near = useContext(Near)
-  const [built, setBuilt] = useState(near)
-  if (near && !built) setBuilt(true)
+  const [built, setBuilt] = useState(false)
+  useEffect(() => {
+    if (!near || built) return
+    let y = scrollY
+    const check = setInterval(() => {
+      if (Math.abs(scrollY - y) < innerHeight / 4) startTransition(() => setBuilt(true))
+      y = scrollY
+    }, 100)
+    return () => clearInterval(check)
+  }, [near, built])
   return built && children
 }
 
