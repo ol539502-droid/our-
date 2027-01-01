@@ -2,29 +2,39 @@ import { createContext, Fragment, useContext, useEffect, useRef, useState } from
 import { num, still } from './now.js'
 
 const Seen = createContext(true)
+const Near = createContext(true)
 
-// Animations inside wait until the slide is on screen.
+// Animations inside wait until the slide is on screen. Slides more than a screen away are hidden,
+// because a phone can't keep all of them in memory while scrolling.
 export function Slide({ className, style, children }) {
   const ref = useRef()
   const [seen, setSeen] = useState(false)
-  const [away, setAway] = useState(true)
+  const [near, setNear] = useState(false)
   useEffect(() => {
-    const io = new IntersectionObserver(
-      (entries) => {
-        const e = entries.at(-1)
-        setAway(!e.isIntersecting)
-        if (e.intersectionRatio >= 0.3) setSeen(true)
-      },
-      { threshold: [0, 0.3] },
-    )
-    io.observe(ref.current)
-    return () => io.disconnect()
+    const entering = new IntersectionObserver((entries) => entries.at(-1).isIntersecting && setSeen(true), { threshold: 0.3 })
+    const nearby = new IntersectionObserver((entries) => setNear(entries.at(-1).isIntersecting), { rootMargin: '100% 0px' })
+    entering.observe(ref.current)
+    nearby.observe(ref.current)
+    return () => {
+      entering.disconnect()
+      nearby.disconnect()
+    }
   }, [])
   return (
-    <section ref={ref} className={`slide ${className}${seen ? ' in' : ''}${away ? ' away' : ''}`} style={style}>
-      <Seen.Provider value={seen}>{children}</Seen.Provider>
+    <section ref={ref} className={`slide ${className}${seen ? ' in' : ''}${near ? '' : ' away'}`} style={style}>
+      <Seen.Provider value={seen}>
+        <Near.Provider value={near}>{children}</Near.Provider>
+      </Seen.Provider>
     </section>
   )
+}
+
+// For heavy things in a box of a fixed size: they're only built when their slide is close.
+export function WhenNear({ children }) {
+  const near = useContext(Near)
+  const [built, setBuilt] = useState(near)
+  if (near && !built) setBuilt(true)
+  return built && children
 }
 
 export function CountUp({ value }) {
@@ -80,10 +90,15 @@ export const Burst = ({ items }) => (
   </span>
 )
 
-// The same words drifting past in the background
+// The same words all over the background. They drift by one repeat, so the loop has no visible end.
 export const Echo = ({ children }) => {
-  const line = `${children}   `.repeat(Math.ceil(80 / (children.length + 3)))
-  return <div className="echo" aria-hidden="true">{Array.from({ length: 8 }, (_, i) => <p key={i}>{line}{line}</p>)}</div>
+  const words = `${children}   `
+  const repeats = Math.ceil((Math.max(innerWidth, innerHeight) / (Math.min(innerWidth, innerHeight) * 0.05)) / words.length) + 2
+  return (
+    <div className="echo" aria-hidden="true">
+      <div style={{ '--repeats': repeats }}>{Array.from({ length: 8 }, (_, i) => <p key={i}>{words.repeat(repeats)}</p>)}</div>
+    </div>
+  )
 }
 
 export const Typing = () => <span className="typing" aria-hidden="true"><i /><i /><i /></span>
@@ -141,8 +156,6 @@ export function Confetti({ wait = 0 }) {
       }
     }
     const draw = (t) => {
-      const box = cv.getBoundingClientRect()
-      if (box.bottom < 0 || box.top > innerHeight) return (frame = requestAnimationFrame(draw))
       begin ??= t + wait
       if (t < begin) return (frame = requestAnimationFrame(draw))
       const dt = Math.min((t - last) / 16.7, 3) // same speed on any screen
@@ -179,8 +192,16 @@ export function Confetti({ wait = 0 }) {
       pieces = pieces.filter((p) => p.y < h + 40)
       frame = requestAnimationFrame(draw)
     }
-    frame = requestAnimationFrame(draw)
-    return () => cancelAnimationFrame(frame)
+    // Off screen it stops completely
+    const io = new IntersectionObserver((entries) => {
+      cancelAnimationFrame(frame)
+      if (entries.at(-1).isIntersecting) frame = requestAnimationFrame(draw)
+    })
+    io.observe(cv)
+    return () => {
+      io.disconnect()
+      cancelAnimationFrame(frame)
+    }
   }, [wait])
   return <canvas ref={ref} aria-hidden="true" />
 }

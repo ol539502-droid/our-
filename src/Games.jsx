@@ -1,5 +1,5 @@
 import { lazy, Suspense, useContext, useEffect, useRef, useState } from 'react'
-import { Avatar, Burst, Confetti, CountUp, Remove, Slide, Title, Typing } from './bits.jsx'
+import { Avatar, Burst, Confetti, CountUp, Remove, Slide, Title, Typing, WhenNear } from './bits.jsx'
 import { num, Points } from './now.js'
 
 const FallingText = lazy(() => import('./reactbits/FallingText.jsx'))
@@ -102,9 +102,11 @@ export function SwearJar({ count, words }) {
         <button className="button ink" onClick={() => setShakes(shakes + 1)}>Shake the jar</button>
       </div>
       <div className="glass" aria-hidden="true">
-        <Suspense fallback={null}>
-          <FallingText key={shakes} text={words.join(' ')} trigger="scroll" variant="tiles" bounciness={0.45} scatter={1} fontSize="inherit" />
-        </Suspense>
+        <WhenNear>
+          <Suspense fallback={null}>
+            <FallingText key={shakes} text={words.join(' ')} trigger="scroll" variant="tiles" bounciness={0.45} scatter={1} fontSize="inherit" />
+          </Suspense>
+        </WhenNear>
       </div>
     </Slide>
   )

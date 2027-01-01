@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { PAIR, winners } from './awards.js'
-import { Burst, Echo, Remove, Slide, Spoiler, Title } from './bits.jsx'
+import { Burst, Echo, Remove, Slide, Spoiler, Title, WhenNear } from './bits.jsx'
 import { num } from './now.js'
 import Stack from './reactbits/Stack.jsx'
 
@@ -56,6 +56,7 @@ export function Awards({ group, won, first, total, rows, onSkip }) {
         </ul>
       ) : (
         <div className="deck" onPointerDownCapture={(e) => { down.current = [e.clientX, e.clientY] }}>
+          <WhenNear>
           <Stack
             nextRef={next}
             onChange={setAt}
@@ -88,6 +89,7 @@ export function Awards({ group, won, first, total, rows, onSkip }) {
               )
             })}
           />
+          </WhenNear>
           {onSkip && <Remove what={won[top].title} onClick={() => onSkip(won[top].title)} />}
         </div>
       )}

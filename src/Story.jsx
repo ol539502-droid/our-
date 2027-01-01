@@ -1,9 +1,13 @@
 import { Children, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { Awards, Trophies } from './Awards.jsx'
 import { GROUPS, winners } from './awards.js'
-import { Avatar, Burst, CountUp, Echo, Remove, Slide, Title, Typing, Wall } from './bits.jsx'
+import { Avatar, Burst, CountUp, Echo, Remove, Slide, Title, Typing, Wall, WhenNear } from './bits.jsx'
 import { Fights, Quiz, Score, SwearJar, SwearTop } from './Games.jsx'
 import { num, Points } from './now.js'
+import Stack from './reactbits/Stack.jsx'
+
+// Put pictures in src/photos and their slide appears. Everything in that folder gets published.
+const PHOTOS = Object.values(import.meta.glob('./photos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true, query: '?url', import: 'default' }))
 
 const longDate = (date) => new Date(date).toLocaleDateString(undefined, { dateStyle: 'long' })
 
@@ -72,6 +76,7 @@ export default function Story({ s, chats, onSkip }) {
       {s.phrases.length > 0 && <Phrases phrases={s.phrases} onSkip={onSkip} />}
       {s.jokes.length > 0 && <Jokes jokes={s.jokes} onSkip={onSkip} />}
       {awards('friends')}
+      {PHOTOS.length > 0 && <Photos />}
       {s.videos.count > 0 && <Videos videos={s.videos} chats={chats} />}
       {awards('talk')}
       <BusiestDay day={s.day} />
@@ -207,6 +212,25 @@ function Phrases({ phrases, onSkip }) {
         <ul>{rest.map(([phrase, n]) => <li key={phrase}>{phrase} <strong>{num(n)}</strong></li>)}</ul>
       )}
       {onSkip && <button className="button plain" onClick={() => onSkip(top)}>Not this one</button>}
+    </Slide>
+  )
+}
+
+function Photos() {
+  const next = useRef()
+  const [at, setAt] = useState(0)
+  return (
+    <Slide className="awards photos">
+      <div className="about">
+        <Title>Photo proof</Title>
+        <p className="count">{at + 1} of {PHOTOS.length}. Swipe them away.</p>
+        {PHOTOS.length > 1 && <div className="pickers"><button className="button ink" onClick={() => next.current()}>Next photo</button></div>}
+      </div>
+      <div className="deck">
+        <WhenNear>
+          <Stack nextRef={next} onChange={setAt} layout="pile" spread={0.6} frame={12} radius={22} shadow={false} tilt={18} cards={PHOTOS.map((src) => <img key={src} src={src} alt="" draggable={false} />)} />
+        </WhenNear>
+      </div>
     </Slide>
   )
 }
