@@ -399,6 +399,7 @@ details ol { margin-top: 10px; padding-left: 1.3em; list-style: decimal; display
 .photos figure { width: 100%; height: 100%; display: flex; flex-direction: column; }
 .photos img { width: 100%; flex: 1; min-height: 0; object-fit: cover; border-radius: 12px; }
 .photos figcaption { padding: 0.35em 0.2em 0.1em; font: 800 calc(var(--w) * 0.095)/1 var(--loud); text-align: center; text-wrap: balance; }
+.photos small { display: block; margin-top: 0.3em; font: 600 max(0.85rem, calc(var(--w) * 0.042))/1.2 'Segoe UI', system-ui, sans-serif; }
 
 .names { display: flex; flex-wrap: wrap; gap: clamp(8px, 1vw, 14px); }
 .names button { min-height: 44px; padding: 0.16em 0.5em 0.22em; border: 0; border-radius: 0.5em 0.5em 0.5em 0; background: var(--c); color: var(--ink); font-size: clamp(1.35rem, min(3.4vw, 6svh), 2.8rem); line-height: 1.1; transition: transform 0.25s var(--spring); }

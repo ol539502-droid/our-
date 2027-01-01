@@ -7,10 +7,13 @@ import { num, Points } from './now.js'
 import Stack from './reactbits/Stack.jsx'
 
 // Put pictures in src/photos and their slide appears. Everything in that folder gets published.
-// The file name is the caption: "Funniest photo.jpg". Names a camera or Telegram made up (they have numbers) aren't shown.
+// The file name is the caption: "01. Funniest photo - Jul 22.jpg". The number is only for the order, and
+// names a camera or Telegram made up, like photo_2026-05-22.jpg, aren't shown.
 const PHOTOS = Object.entries(import.meta.glob('./photos/*.{jpg,jpeg,png,webp,JPG,JPEG,PNG}', { eager: true, query: '?url', import: 'default' }))
-  .map(([path, src]) => [path.split('/').at(-1).replace(/\.\w+$/, ''), src])
-  .map(([name, src]) => [/\d{3}/.test(name) ? '' : name, src])
+  .map(([path, src]) => {
+    const name = path.split('/').at(-1).replace(/\.\w+$/, '').replace(/^\d+\. /, '')
+    return { src, caption: /_|\d{5}|\d-\d/.test(name) ? [] : name.split(' - ') }
+  })
 
 const longDate = (date) => new Date(date).toLocaleDateString(undefined, { dateStyle: 'long' })
 
@@ -226,16 +229,16 @@ function Photos() {
   return (
     <Slide className="awards photos">
       <div className="about">
-        <Title>Photo proof</Title>
+        <Title>Caught on camera</Title>
         <p className="count">{at + 1} of {PHOTOS.length}. Swipe them away.</p>
-        {PHOTOS.length > 1 && <div className="pickers"><button className="button ink" onClick={() => next.current()}>Next photo</button></div>}
+        {PHOTOS.length > 1 && <div className="pickers"><button className="button ink" onClick={() => next.current()}>Next picture</button></div>}
       </div>
       <div className="deck">
         <WhenNear>
-          <Stack nextRef={next} onChange={setAt} layout="pile" spread={0.6} frame={12} radius={22} shadow={false} tilt={18} cards={PHOTOS.map(([name, src]) => (
+          <Stack nextRef={next} onChange={setAt} layout="pile" spread={0.6} frame={12} radius={22} shadow={false} tilt={18} cards={PHOTOS.map(({ src, caption: [title, detail] }) => (
             <figure key={src}>
               <img src={src} alt="" draggable={false} />
-              {name && <figcaption>{name}</figcaption>}
+              {title && <figcaption>{title}{detail && <small>{detail}</small>}</figcaption>}
             </figure>
           ))} />
         </WhenNear>
